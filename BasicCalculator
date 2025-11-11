@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #f0f2f5;
+    }
+    .calculator {
+      width: 320px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+    }
+    .display {
+      background: #ffffff;
+      color: #000000;
+      text-align: right;
+      padding: 20px;
+      font-size: 2.5rem;
+      min-height: 70px;
+      border-bottom: 1px solid #ccc;
+      word-wrap: break-word;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 15px;
+    }
+    button {
+      font-size: 1.3rem;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+    .num {
+      background: #f4f4f4;
+      color: #000;
+    }
+    .operator {
+      background: #0077cc;
+      color: white;
+    }
+    .special {
+      background: #555;
+      color: white;
+    }
+    .equals {
+      background: #fb8500;
+      color: white;
+    }
+    .hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #555;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div id="display" class="display">0</div>
+    <div class="buttons">
+      <button class="special" onclick="clearAll()">AC</button>
+      <button class="special" onclick="deleteLast()">⌫</button>
+      <button class="operator" onclick="setOperator('/')">/</button>
+      <button class="operator" onclick="setOperator('*')">*</button>
+      <button class="num" onclick="inputDigit('7')">7</button>
+      <button class="num" onclick="inputDigit('8')">8</button>
+      <button class="num" onclick="inputDigit('9')">9</button>
+      <button class="operator" onclick="setOperator('-')">-</button>
+      <button class="num" onclick="inputDigit('4')">4</button>
+      <button class="num" onclick="inputDigit('5')">5</button>
+      <button class="num" onclick="inputDigit('6')">6</button>
+      <button class="operator" onclick="setOperator('+')">+</button>
+      <button class="num" onclick="inputDigit('1')">1</button>
+      <button class="num" onclick="inputDigit('2')">2</button>
+      <button class="num" onclick="inputDigit('3')">3</button>
+      <button class="equals" onclick="calculate()">=</button>
+      <button class="num" style="grid-column: span 2;" onclick="inputDigit('0')">0</button>
+      <button class="num" onclick="inputDecimal()">.</button>
+    </div>
+    <p class="hint">💡 Keyboard supported</p>
+  </div>
+
+  <script>
+    let display = document.getElementById("display");
+    let current = "0";
+    let previous = null;
+    let operator = null;
+    let waiting = false;
+
+    function updateDisplay() {
+      display.textContent = current;
+    }
+
+    function inputDigit(digit) {
+      if (waiting) {
+        current = digit;
+        waiting = false;
+      } else {
+        current = current === "0" ? digit : current + digit;
+      }
+      updateDisplay();
+    }
+
+    function inputDecimal() {
+      if (waiting) {
+        current = "0.";
+        waiting = false;
+      } else if (!current.includes(".")) {
+        current += ".";
+      }
+      updateDisplay();
+    }
+
+    function clearAll() {
+      current = "0";
+      previous = null;
+      operator = null;
+      waiting = false;
+      updateDisplay();
+    }
+
+    function deleteLast() {
+      current = current.length > 1 ? current.slice(0, -1) : "0";
+      updateDisplay();
+    }
+
+    function setOperator(op) {
+      const input = parseFloat(current);
+      if (previous === null) {
+        previous = input;
+      } else if (operator && !waiting) {
+        compute(input);
+      }
+      operator = op;
+      waiting = true;
+      current = previous + " " + operator;
+      updateDisplay();
+    }
+
+    function compute(input) {
+      if (operator === "+") previous += input;
+      else if (operator === "-") previous -= input;
+      else if (operator === "*") previous *= input;
+      else if (operator === "/") previous /= input;
+      current = String(previous);
+      updateDisplay();
+    }
+
+    function calculate() {
+      const input = parseFloat(current);
+      if (previous !== null && operator) {
+        compute(input);
+        previous = null;
+        operator = null;
+        waiting = true;
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const key = e.key;
+      if (/[0-9]/.test(key)) inputDigit(key);
+      else if (key === ".") inputDecimal();
+      else if (["+", "-", "*", "/"].includes(key)) setOperator(key);
+      else if (key === "Enter" || key === "=") calculate();
+      else if (key === "Backspace") deleteLast();
+      else if (key === "Escape" || key.toLowerCase() === "c") clearAll();
+    });
+  </script>
+</body>
+</html>
